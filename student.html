@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Attendance — CampusGate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <div class="dash-topbar">
+    <span class="dash-user">Signed in as <b id="dashName">&hellip;</b></span>
+    <button class="ghost" id="logoutBtn" style="padding:7px 14px;font-size:12px;">Log Out</button>
+  </div>
+
+  <div class="panel">
+    <h2>My Attendance</h2>
+    <div class="summary-row">
+      <div class="stat"><b id="statTotal" style="color:var(--amber);">0</b><span>Days present</span></div>
+      <div class="stat"><b id="statLeftEarly" style="color:var(--amber);">0</b><span>Left early</span></div>
+    </div>
+    <div class="manifest" id="historyList">
+      <div class="empty-note">Loading your attendance history&hellip;</div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const API = "";
+
+document.getElementById('logoutBtn').addEventListener('click', async () => {
+  await fetch(API + '/api/auth/logout', {method: 'POST'});
+  window.location.href = '/login';
+});
+
+async function loadHistory(){
+  const listEl = document.getElementById('historyList');
+  try{
+    const sessionRes = await fetch(API + '/api/auth/session');
+    const sessionData = await sessionRes.json();
+    if(!sessionData.authenticated || sessionData.user.role !== 'student'){
+      window.location.href = '/login';
+      return;
+    }
+    document.getElementById('dashName').textContent = sessionData.user.full_name;
+
+    const res = await fetch(API + '/api/student/attendance');
+    const data = await res.json();
+
+    document.getElementById('statTotal').textContent = data.history.length;
+    document.getElementById('statLeftEarly').textContent =
+      data.history.filter(r => r.status === 'Left Early').length;
+
+    if(data.history.length === 0){
+      listEl.innerHTML = '<div class="empty-note">No attendance recorded yet.</div>';
+      return;
+    }
+    listEl.innerHTML = data.history.map(r => {
+      const pillClass = r.status === 'Left Early' ? 'leftearly' : 'present';
+      const dotClass = r.status === 'Left Early' ? 'left' : 'ok';
+      return `
+      <div class="log-entry">
+        <span class="log-status ${dotClass}"></span>
+        <span class="log-name">${r.date}</span>
+        <span class="log-label">in ${r.time_in} &middot; last seen ${r.last_seen}</span>
+        <span class="status-pill ${pillClass}">${r.status}</span>
+      </div>`;
+    }).join('');
+  }catch(e){
+    listEl.innerHTML = '<div class="empty-note">Could not reach backend.</div>';
+  }
+}
+loadHistory();
+</script>
+</body>
+</html>

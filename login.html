@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign In — CampusGate</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="auth-wrap">
+  <div class="auth-card">
+
+    <div class="role-toggle">
+      <button class="role-btn active" id="roleStudent" data-role="student">Student</button>
+      <button class="role-btn" id="roleTeacher" data-role="teacher">Teacher</button>
+    </div>
+
+    <div class="auth-mode-toggle">
+      <button class="auth-mode-btn active" id="modeLogin" data-mode="login">Log In</button>
+      <button class="auth-mode-btn" id="modeSignup" data-mode="signup">Create Account</button>
+    </div>
+
+    <!-- LOGIN -->
+    <div class="auth-panel active" id="panelLogin">
+      <form class="auth-form" id="loginForm">
+        <label class="field-label">Username</label>
+        <input type="text" id="loginUsername" autocomplete="username" required>
+
+        <label class="field-label">Password</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required>
+
+        <button type="submit" class="primary auth-submit" id="loginSubmit">Log In</button>
+        <div class="inline-msg" id="loginMessage"></div>
+      </form>
+    </div>
+
+    <!-- SIGNUP -->
+    <div class="auth-panel" id="panelSignup">
+      <form class="auth-form" id="signupForm">
+        <label class="field-label">Full Name</label>
+        <input type="text" id="signupFullName" placeholder="Must match your registered face-scan name" required>
+
+        <label class="field-label" id="idNumberLabel">Roll Number</label>
+        <input type="text" id="signupIdNumber" placeholder="Optional">
+
+        <label class="field-label">Username</label>
+        <input type="text" id="signupUsername" autocomplete="username" required>
+
+        <label class="field-label">Password</label>
+        <input type="password" id="signupPassword" autocomplete="new-password" required>
+
+        <button type="submit" class="primary auth-submit" id="signupSubmit">Create Account</button>
+        <div class="inline-msg" id="signupMessage"></div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<script src="auth.js"></script>
+</body>
+</html>

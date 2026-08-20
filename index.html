@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CampusGate — Smart Attendance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="brand-mark">CG</div>
+      <div>
+        <div class="brand-name">CampusGate</div>
+        <div class="brand-sub">FACE-RECOGNITION ATTENDANCE &middot; LIVE SYSTEM</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+      <span class="tag" id="backendTag"><span class="dot"></span> CONNECTING&hellip;</span>
+      <div class="clock"><b id="clockTime">--:--:--</b><span id="clockDate">-- -- ----</span></div>
+      <span class="dash-user" id="teacherName"></span>
+      <button class="ghost" id="logoutBtn" style="padding:7px 14px;font-size:12px;">Log Out</button>
+    </div>
+  </header>
+
+  <div class="tabs">
+    <button class="tabbtn active" data-tab="register">1 &middot; Register</button>
+    <button class="tabbtn" data-tab="scan">2 &middot; Take Attendance</button>
+    <button class="tabbtn" data-tab="log">3 &middot; Today's Manifest</button>
+  </div>
+
+  <!-- REGISTER TAB -->
+  <div class="grid" id="tab-register">
+    <div class="panel">
+      <h2>Camera <span id="regCamStatus" class="tag" style="font-size:9.5px;">OFF</span></h2>
+      <div class="cam-frame" id="regCamFrame">
+        <video id="regVideo" autoplay muted playsinline style="display:none;"></video>
+        <div class="cam-placeholder" id="regPlaceholder">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Camera off — start it to register a face</span>
+        </div>
+        <div class="reticle" id="regReticle" style="display:none;"></div>
+      </div>
+      <div class="cam-controls">
+        <button class="primary" id="regCamToggle">Start Camera</button>
+        <button class="ghost" id="regCapture" disabled>Capture Shot</button>
+      </div>
+      <div id="regMessage" class="inline-msg"></div>
+    </div>
+    <div class="panel">
+      <h2>New Registration</h2>
+      <label class="field-label">Full Name</label>
+      <input type="text" id="regName" placeholder="e.g. Kanhaiya Prasad Gupta">
+      <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between;">
+        <span class="field-label" style="margin:0;">Shots captured this session</span>
+        <span id="shotCount" style="font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--amber);">0</span>
+      </div>
+      <p class="hint">Capture at least 5 shots from a few angles, then run Generate Encodings below.</p>
+
+      <h2 style="margin-top:22px;">Registered Roster <span id="rosterCount" class="tag" style="font-size:9.5px;">0</span></h2>
+      <div class="roster-list" id="rosterList"></div>
+
+      <button class="primary" id="runEncode" style="width:100%;margin-top:16px;">Generate Encodings</button>
+      <div id="encodeMessage" class="inline-msg"></div>
+    </div>
+  </div>
+
+  <!-- SCAN TAB -->
+  <div class="grid" id="tab-scan" style="display:none;">
+    <div class="panel">
+      <h2>Live Recognition <span id="scanCamStatus" class="tag" style="font-size:9.5px;">OFF</span></h2>
+      <div class="cam-frame" id="scanCamFrame">
+        <video id="scanVideo" autoplay muted playsinline style="display:none;"></video>
+        <canvas id="overlayCanvas"></canvas>
+        <div class="cam-placeholder" id="scanPlaceholder">
+          <svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+          <span>Camera off — start it to take attendance</span>
+        </div>
+        <div class="scanline" id="scanLine"></div>
+      </div>
+      <div class="cam-controls">
+        <button class="primary" id="scanCamToggle">Start Camera</button>
+        <button class="ghost" id="scanToggleLoop" disabled>Start Recognizing</button>
+      </div>
+      <div id="scanMessage" class="inline-msg"></div>
+    </div>
+    <div class="panel">
+      <h2>Session Stats</h2>
+      <div class="stat-row">
+        <div class="stat"><b id="statPresent" style="color:var(--teal);">0</b><span>Marked present</span></div>
+        <div class="stat"><b id="statLeftEarly" style="color:var(--amber);">0</b><span>Left early</span></div>
+        <div class="stat"><b id="statUnknown" style="color:var(--red);">0</b><span>Unrecognized</span></div>
+      </div>
+      <h2>Recent Scans</h2>
+      <div class="manifest" id="recentScans" style="max-height:280px;">
+        <div class="empty-note">Scans will appear here once recognition is running.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOG TAB -->
+  <div id="tab-log" style="display:none;">
+    <div class="panel">
+      <h2>
+        Attendance Manifest — <span id="todayDate" style="color:var(--text);"></span>
+        <button class="ghost" id="exportCsv" style="padding:6px 12px;font-size:11.5px;">Export CSV</button>
+      </h2>
+      <div class="manifest" id="fullManifest">
+        <div class="empty-note">No attendance marked yet today.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
